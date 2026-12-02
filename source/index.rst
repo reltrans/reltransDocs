@@ -30,6 +30,7 @@ Documentation contents
    
    installation 
    model_flavours
+   ndspec
 
 Citing Reltrans
 ===============

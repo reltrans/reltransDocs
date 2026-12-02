@@ -17,6 +17,7 @@ release = '2.3'
 extensions = [
     'sphinx.ext.autodoc',
     'myst_parser',
+    'sphinx_copybutton'
 ]
 
 templates_path = ['_templates']
