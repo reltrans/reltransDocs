@@ -1,3 +1,4 @@
-nbsphinx==0.9.8
-Sphinx==9.1.0
+myst-parser==5.2.0
+sphinx==9.2.0
+sphinx-gallery==0.22.1
 sphinx_rtd_theme==3.1.0
