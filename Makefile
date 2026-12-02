@@ -1,12 +1,20 @@
-# Minimal makefile for Sphinx documentation
-#
+TARGET = $(shell uname)
+ifeq ($(TARGET),Linux)
+	SHARED_EXT := so
+else
+# ($(TARGET),Darwin)
+	SHARED_EXT := dylib
+endif
 
-# You can set these variables from the command line, and also
-# from the environment for the first two.
 SPHINXOPTS    ?=
 SPHINXBUILD   ?= sphinx-build
 SOURCEDIR     = source
 BUILDDIR      = build
+CACHEDIR      = cache
+
+RELTRANSDIR ?= $(CACHEDIR)/reltrans
+LIBRELTRANS ?= $(RELTRANSDIR)/build/lib/pyreltrans/libreltrans.$(SHARED_EXT)
+RELTRANS_TABLES ?= $(RELTRANSDIR)/cache/tables
 
 # Put it first so that "make" without argument is like "make help".
 help:
@@ -15,6 +23,29 @@ help:
 .PHONY: help Makefile
 
 # Catch-all target: route all unknown targets to Sphinx using the new
-# "make mode" option.  $(O) is meant as a shortcut for $(SPHINXOPTS).
-%: Makefile
+# "make mode" option.
+%: Makefile $(LIBRELTRANS)
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+
+$(LIBRELTRANS): $(RELTRANSDIR)
+	$(shell unset HEADAS)
+	( cd $(RELTRANSDIR) && \
+		python3 ./dist-package.py )
+	pip install $(RELTRANSDIR)
+
+$(CACHEDIR)/reltrans:
+	mkdir -p $(CACHEDIR)
+	git clone --depth=1 https://github.com/reltrans/reltrans $(CACHEDIR)/reltrans
+
+.PHONY: fetch-tables
+fetch-tables: $(RELTRANSDIR)/cache/tables
+
+$(RELTRANSDIR)/cache/tables: $(RELTRANSDIR)
+	( cd $(RELTRANSDIR) && \
+		make fetch-tables )
+
+.PHONY: clean clean-all
+clean:
+	rm -rf $(BUILDDIR)
+clean-all: clean
+	rm -rf $(CACHEDIR)

@@ -16,8 +16,21 @@ release = '2.3'
 
 extensions = [
     'sphinx.ext.autodoc',
+    'sphinx.ext.mathjax',
     'myst_parser',
+    'myst_nb',
 ]
+
+# To enable LaTeX support:
+myst_enable_extensions = [
+    'colon_fence',
+    'dollarmath',
+    'amsmath',
+]
+
+# Configuring timeouts for the notebook execution:
+nb_execution_mode = "cache"
+nb_execution_timeout = 120
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
