@@ -7,8 +7,8 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'Reltrans'
-copyright = '2025, Guglielmo Mastroserio, Adam Ingram, Matteo Lucchini, Ben Ricketts'
-author = 'Guglielmo Mastroserio, Adam Ingram, Matteo Lucchini, Ben Ricketts'
+copyright = '2025, Reltrans Developers'
+author = 'Reltrans Developers'
 release = '2.3'
 
 # -- General configuration ---------------------------------------------------
