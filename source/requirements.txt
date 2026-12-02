@@ -1,6 +1,3 @@
 sphinx>=1.4
-ipykernel
-nbsphinx
 pandoc 
-nbconvert
 sphinx-rtd-theme

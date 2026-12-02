@@ -15,7 +15,6 @@ release = '2.3'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    'nbsphinx', 
     'sphinx.ext.autodoc',
 ]
 
