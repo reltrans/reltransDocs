@@ -27,7 +27,7 @@ reltrans repository as described in the [python instructions](python.rst)
 
 nDspec can be installed from pip:
 
-```{code-block} bash
+```bash
 pip install ndspec
 ```
 
@@ -38,7 +38,7 @@ to install it from the repository instead.
 Finally, this page simulates data for NICER. The NICER response files used by
 the reltrans test suite can be downloaded into `cache/instrument-files` with:
 
-```{code-block} bash
+```bash
 make instrument-files
 ```
 
@@ -48,7 +48,7 @@ reltrans reads its environment variables (see {ref}`environmentvars`) when the
 model is first called, so they must be set before then. Here we use a single
 emission-angle zone, which speeds up the model considerably:
 
-```python
+```{code-cell} python
 import os
 import numpy as np
 
@@ -63,7 +63,7 @@ and method; in this tutorial we use reltransDCp, whose default parameters are
 stored in a `DCP_Parameters` object. Any parameter that is not given takes its 
 default value:
 
-```python
+```{code-cell} python
 import pyreltrans
 
 rt = pyreltrans.reltrans()
@@ -75,7 +75,7 @@ print(params)
 
 The model is then evaluated over a grid of energy bin edges, in keV:
 
-```python
+```{code-cell} python
 energy = np.geomspace(0.1, 20.0, 501)
 spectrum = rt.dcp(energy, params)
 ```
@@ -101,7 +101,7 @@ the model in photons/cm²/s/keV, so we divide the reltrans output by the width
 of each energy bin and multiply it by the normalisation. Parameters that are
 not arguments of the function are fixed to the values given inside it:
 
-```python
+```{code-cell} python
 from lmfit import Model as LM_Model
 
 def ndspec_reltrans(ear, h, inc, gamma, logxi, norm):
@@ -121,7 +121,7 @@ through the response and draws Poisson-distributed counts in each channel:
 
 <!-- CHECK: norm = 1 and a 1 ks exposure give a sensible number of counts -->
 
-```python
+```{code-cell} python
 from ndspec.Response import ResponseMatrix
 from ndspec.Simulator import simulate_time_averaged
 
@@ -153,7 +153,7 @@ the response into an nDspec `FitTimeAvgSpectrum` object. As the spectrum is not
 grouped, many channels contain few counts, so we fit with the Cash statistic
 rather than chi-squared, and restrict the fit to 0.5–10 keV:
 
-```python
+```{code-cell} python
 from astropy.io import fits
 import ndspec.FitTimeAvgSpectrum as fitspec
 
@@ -178,7 +178,7 @@ spectrum_fit.ignore_energies(10.0, 20.0)
 We then set starting values away from the simulated ones, fit, and plot the
 result:
 
-```python
+```{code-cell} python
 start_params = reltrans_model.make_params(
     h=dict(value=10, min=1.5, max=100),
     inc=dict(value=45, min=5, max=80),

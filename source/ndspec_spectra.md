@@ -13,7 +13,7 @@ NICER observation of the black hole X-ray binary MAXI J1820+070 (ObsID
 [nDspec repository](https://github.com/nDspec/nDspec), and are not included in
 the pip package, so you will need to clone the repository to get them:
 
-```{code-block} bash
+```bash
 git clone https://github.com/nDspec/nDspec
 ```
 
@@ -34,7 +34,7 @@ only used for the cross spectrum in
 [Fitting lag-energy spectra with nDspec](ndspec_timing.md), but has to be set
 before the first call as well:
 
-```python
+```{code-cell} python
 import os
 import numpy as np
 import pyreltrans
@@ -58,7 +58,7 @@ wrapper. The black hole mass does not affect the time-averaged spectrum, but
 we set it to a value appropriate for an X-ray binary, so the same wrapper can
 be reused for the timing analysis:
 
-```python
+```{code-cell} python
 from lmfit import Model as LM_Model
 
 def ndspec_reltrans(ear, h, a, inc, rin, rout, gamma, logxi, afe, lognep, kte,
@@ -82,7 +82,7 @@ parameter, so there is no need to multiply it by a separate absorption model.
 Next, we load the data and response into an nDspec `FitTimeAvgSpectrum`
 object and restrict the fit to 0.5–10 keV:
 
-```python
+```{code-cell} python
 from ndspec.Response import ResponseMatrix
 import ndspec.FitTimeAvgSpectrum as fitspec
 
@@ -103,7 +103,7 @@ We then define the starting parameters and their bounds, and fit:
 
 <!-- CHECK: starting values and which parameters are free -->
 
-```python
+```{code-cell} python
 start_params = reltrans_model.make_params(
     h=dict(value=10, min=1.5, max=100, vary=True),
     a=dict(value=0.998, min=-0.998, max=0.998, vary=False),

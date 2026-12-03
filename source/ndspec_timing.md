@@ -27,17 +27,6 @@ lag-energy spectrum. The figure below shows the power spectrum of the
 soft (0.50–0.98 keV) band as a function of Fourier frequency, where a positive
 lag means that the hard band lags behind the soft band.
 
-```{figure} images/ndspec_j1820_timing.png
-:width: 650px
-:alt: Power spectrum and lag-frequency spectrum of MAXI J1820+070
-
-Top: power spectrum of the 0.5–10 keV reference band, in fractional rms
-normalisation with the Poisson noise level subtracted. Bottom: time lag
-between the 2.07–10 keV and 0.50–0.98 keV bands; filled points are hard lags,
-open points soft lags. The lag axis is logarithmic, except within ±0.1 ms of
-zero (shaded).
-```
-
 The power spectrum shows broad band noise, with a total fractional rms of about
 32%, as is typical of the hard state. Below about 1.8 Hz the lags are positive
 (hard lags), decreasing from about 1 s at the lowest frequencies to a few ms.
@@ -52,7 +41,7 @@ of nDspec). The light curves are averaged over segments of 2<sup>10</sup> time
 bins (30.72 s), and the soft and hard bands are built by summing the light
 curves of the individual energy channels:
 
-```python
+```{code-cell} python
 import glob
 import re
 import numpy as np
@@ -140,7 +129,7 @@ in [Fitting time-averaged spectra with nDspec](ndspec_spectra.md).
 <!-- PASSAGE NEEDED: frequency range for the lag spectrum; see the timing
      figure above (soft lags ~4-12 Hz, hard lags < 1.8 Hz) -->
 
-```python
+```{code-cell} python
 import ndspec.FitCrossSpectrum as fitcross
 
 freq_band = np.array([f_lo, f_hi])    #Fourier frequency range of the lags
@@ -203,7 +192,7 @@ frequencies, and expects an array of shape (frequencies, energies); since
 reltrans has already averaged over the frequency range of the data, the same
 cross spectrum is used at every frequency:
 
-```python
+```{code-cell} python
 from lmfit import Model as LM_Model
 
 def ndspec_reltrans_lags(ear, freqs, h, a, inc, rin, rout, gamma, logxi, afe,
@@ -226,7 +215,7 @@ We then start from the time-averaged best fit, with all parameters fixed, free
 the timing parameters, and pass the model to nDspec as a `"cross"` model, since
 reltrans already returns the cross spectrum:
 
-```python
+```{code-cell} python
 lag_model = LM_Model(ndspec_reltrans_lags, independent_vars=["ear", "freqs"])
 
 best = spectrum_fit.model_params
