@@ -18,7 +18,7 @@ extensions = [
     'sphinx.ext.autodoc',
     'sphinx.ext.mathjax',
     'myst_parser',
-    'sphinx_copybutton'
+    'sphinx_copybutton',
     'myst_nb',
 ]
 
