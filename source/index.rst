@@ -30,6 +30,7 @@ Documentation contents
    
     installation 
     model_flavours
+    parameters
     ndspec
     ndspec_spectra
     ndspec_timing

@@ -7,8 +7,8 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'Reltrans'
-copyright = '2025, Guglielmo Mastroserio, Adam Ingram, Matteo Lucchini, Ben Ricketts'
-author = 'Guglielmo Mastroserio, Adam Ingram, Matteo Lucchini, Ben Ricketts'
+copyright = '2025, Reltrans Developers'
+author = 'Reltrans Developers'
 release = '2.3'
 
 # -- General configuration ---------------------------------------------------
@@ -16,9 +16,22 @@ release = '2.3'
 
 extensions = [
     'sphinx.ext.autodoc',
+    'sphinx.ext.mathjax',
     'myst_parser',
     'sphinx_copybutton'
+    'myst_nb',
 ]
+
+# To enable LaTeX support:
+myst_enable_extensions = [
+    'colon_fence',
+    'dollarmath',
+    'amsmath',
+]
+
+# Configuring timeouts for the notebook execution:
+nb_execution_mode = "cache"
+nb_execution_timeout = 120
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
