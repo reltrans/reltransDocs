@@ -1,17 +1,15 @@
 # XSPEC Quickstart
 
-This tutorial assumes that you have already cloned the reltrans directory, and that it is in the location `/path/to/your/reltrans/`. We will run through the basics of getting reltrans models up and running within XSPEC, assuming that the reader is a seasoned XSPEC user (but a novice reltrans user).
+This tutorial assumes that you have already installed reltrans, and that the source files are in the location `/path/to/your/reltrans/` (see [here](https://reltrans.github.io/reltransDocs/installation.html) for how to install reltrans). We will run through the basics of getting reltrans models up and running within XSPEC, assuming that the reader is a seasoned XSPEC user (but a novice reltrans user).
 
-## Initialise reltrans
+## Download example response files
 
-We will first initialise reltrans. Even if you have already done this, we will need to do it again with a special option to make sure we have all the files we need for the tutorial. These are the commands:
+Later on in this tutorial, we will need to have some insreument response files to hand. We will therefore download some example NICER response files from the reltrans repository with the following commands:
 ```
 cd /path/to/your/reltrans/
-make clean
 make instrument-files
-make xspec
 ```
-The `instrument-files` option downloads example NICER response files that we will use later in the tutorial.
+The files will now be in a directory called `/path/to/your/reltrans/cached/instrument-files/`.
 
 ## Generate a time-averaged spectrum
 
@@ -38,7 +36,7 @@ When you enter the default model parameters (i.e. either by entering `/*` or pre
  IONVAR is            1
  ----------------------------------------------------
  ```
-This lists the environment variables that the model is using. In this case, we are using the default values. Later in this tutorial, we will change the environment variables to other values. The parameters in this case are:
+This lists the environment variables that the model is using. In this case, we are using the default values. Later in this tutorial, we will change some of the environment variables to other values. The parameters in this case are:
 
  ```
 ========================================================================
@@ -81,7 +79,7 @@ This will create the following plot in an xwindow:
 
 ## Generate a lag vs energy spectrum
 
-Returning to the xspec prompt (by typing `q`), we will now plot a lag vs energy spectrum in the frequency range $1-2\times 10^{-5}$ Hz, assuming a reference band of 1-10 keV. To do this, we will first change the `ReIm` parameter to the time lag setting:
+Returning to the xspec prompt (by typing `q`), we will now plot a lag vs energy spectrum in the frequency range $1-2\times 10^{-5}$ Hz, assuming a reference band of 1-10 keV. To do this, we will first change the `ReIm` parameter to a time lag setting:
 ```
 newpar 17 -4
 ```
@@ -112,7 +110,12 @@ This will produce the following plot:
 
 ## Account for telescope response
 
-The lag spectrum calculated above completely ignores the telescope response matrix. It is therefore not suitable for fitting to data. To do a fit, we need to change the `ReIm` parameter:
+The lag spectrum calculated above completely ignores the telescope response matrix. It is therefore not suitable for fitting to data. To produce something that can be compared to data, we need to change the `ReIm` parameter.
+
+
+
+
+
 ```
 newpar 17 6
 ```
@@ -141,9 +144,43 @@ We can now change some environment variables from their default values. Let us f
 ```
 export A_DENSITY=1
 ```
-
+We can also set the response files and reference band energies as environment variables so that we won't be prompted for them in XSPEC:
+```
+export RMF_SET=/path/to/your/reltrans/cache/instrument-files/nicer-rmf6s-teamonly-array50.rmf
+export ARF_SET=/path/to/your/reltrans/cache/instrument-files/nicer-consim135p-teamonly-array50.arf
+export EMIN_REF=1.0
+export EMAX_REF=10.0
+```
+Now we can open XSPEC and load the model:
+```
+xspec
+lmod xsreltrans /home/path-to-my-reltrans/reltrans/build/xspec
+model reltransDCp
+```
+When we enter fmin=1e-5, fmax=2e-5, ReIm=6 and default parameters otherwise, we get the following lag vs energy plot (without being prompted for response files or reference band energies):
+![](./Lag_Adens1.png)
+This is subtly different from the plot above because we are using a different radial density profile than before.
 
 ## Continuum lags
 
+We will now vary the continuum lag parameters to briefly show their effect (for an in-depth discussion, see Section 3.1 of [Mastroserio et al (2021)](https://scixplorer.org/abs/2021MNRAS.507...55M/abstract)). We will change `p19=phiAB` and `p20=g`:
+```
+newpar 19 -1.0
+newpar 20 0.2
+```
+which changes the lags to:
+![](./with_cont.png)
 
 ## Real and imaginary parts of the cross spectrum
+
+We will now plot the imaginary part of the cross spectrum instead of the time lag. We do this with the following commands:
+```
+newpar 17 2
+iplot eemo
+log off
+log x
+r
+```
+The plot then looks like this:
+![](./ImG.png)
+Note that this is in the exact same units as a spectrum, so we can plot it as `eemo` and leave the default XSPEC y-axis label.
