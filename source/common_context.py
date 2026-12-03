@@ -69,13 +69,14 @@ def parameter_plot(
     ax1.set_xlabel(r"Energy [keV]")
     ax1.set_ylabel(r"$E F_E$")
 
-    E = energy[:-1]
+    E = (energy[1:] + energy[:-1]) / 2.0
+    dE = energy[1:] - energy[:-1]
     max_len = len(outputs)
     norm = matplotlib.colors.Normalize(vmin=v_min, vmax=v_max)
 
     for value, flux in outputs:
         color = cmap(norm(value))
-        ax1.plot(E, E * flux, label=f"{value:.2}", color=color)
+        ax1.plot(E, flux / dE * E**2, label=f"{value:.2}", color=color)
 
     sm = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
     fig.colorbar(sm, ax=ax1, label=name)
