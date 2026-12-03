@@ -6,6 +6,14 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+import sys
+import pathlib
+SOURCE_DIR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(SOURCE_DIR))
+
+# Helpers
+import helpers.parameters
+
 project = 'Reltrans'
 copyright = '2025, Reltrans Developers'
 author = 'Reltrans Developers'
@@ -35,9 +43,6 @@ nb_execution_timeout = 120
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 
-def setup(app):
-    app.add_css_file('tweak_theme.css')
-
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
@@ -59,3 +64,17 @@ html_sidebars = {
 }
 
 html_static_path = ['_static']
+
+def write_source(app, sub_path: str, generator: callable):
+    # TODO: check the hash of the file to see if it has changed / needs to be
+    # recompiled.
+    content = generator(app)
+    (SOURCE_DIR / sub_path).write_text(content)
+
+def generate_documentation_pages(app):
+    write_source(app, "parameters.md", helpers.parameters.generate_document)
+
+def setup(app):
+    app.add_css_file('tweak_theme.css')
+    app.connect("builder-inited", generate_documentation_pages)
+

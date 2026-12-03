@@ -1,0 +1,210 @@
+import dataclasses
+import pyreltrans
+import tabulate
+
+
+@dataclasses.dataclass
+class Parameter:
+    min_val: float
+    max_val: float
+    real_name: str = ""
+    kwargs: dict = dataclasses.field(default_factory=dict)
+    short_description: str = ""
+    units: str = ""
+
+
+PARAMETERS_INFO = {
+    "gamma": Parameter(
+        1.0,
+        3.0,
+        short_description="The power-law index of the continuum (coronal) spectrum.",
+        real_name="Gamma",
+    ),
+    "inc": Parameter(
+        2.0,
+        88.0,
+        short_description="The inclination of the observer.",
+        real_name="Observer inclination",
+    ),
+    "logxi": Parameter(
+        0.0,
+        4.7,
+        short_description="The (logarithm base 10 of the) ionisation parameter.",
+        real_name="Peak ionisation",
+    ),
+    "h": Parameter(
+        5.0,
+        20.0,
+        short_description="The height of the lamppost.",
+        units="rg",
+        real_name="Coronal height",
+    ),
+    # TODO: negative values
+    "rin": Parameter(
+        -1.0,
+        -10.0,
+        short_description="The inner radius of the accretion disc.",
+        units="rg",
+        real_name="Inner disc radius",
+    ),
+    "rout": Parameter(
+        100.0,
+        1000.0,
+        short_description="The outer radius of the accretion disc.",
+        units="rg",
+        real_name="Outer disc radius",
+        kwargs={"spacing": "log"},
+    ),
+    "a": Parameter(
+        -0.998,
+        0.998,
+        short_description="The black hole (dimensionless) spin.",
+        real_name="Spin",
+    ),
+    "zcos": Parameter(
+        0.0,
+        2.0,
+        short_description="The cosmological redshift factor in $(1 + z)$.",
+        real_name="Cosmological redshift",
+    ),
+    "afe": Parameter(
+        1.0,
+        5.0,
+        units="solar units",
+        short_description="The iron abundance of the accretion disc in solar units.",
+        real_name="Iron abundance",
+    ),
+    "lognep": Parameter(
+        15.0,
+        17.0,
+        short_description="The electron number density of the disc plasma. If the `A_DENSITY` environment variable is `0` then the disc is assumed to be constant density for all radii.",
+        real_name="Disc density",
+    ),
+    "kte": Parameter(
+        40.0,
+        400.0,
+        short_description="The (observed) electron temperature of the corona.",
+        real_name="Electron temperature",
+    ),
+    "nh": Parameter(
+        0.0,
+        0.1,
+        short_description="The hydrogen column density of line-of-sight absorption. This parameter is used only for invoking `tbabs` to calculate the absorption.",
+        real_name="Hydrogen absorption column density",
+        kwargs={"ax1_y_lims": (2e1, 7e1)},
+    ),
+    "boost": Parameter(
+        1.0,
+        5.0,
+        short_description="The boost parameter controls is a multiplicative factor used on the reflection component of the spectrum. A negative value will only return the reflection component without the continuum.",
+        real_name="Reflection boost parameter",
+    ),
+    "mass": Parameter(
+        1e1,
+        1e3,
+        units="solar mass",
+        short_description="The black hole mass in solar units.",
+        real_name="Mass",
+        kwargs={"spacing": "log"},
+    ),
+}
+
+# This is a debug assertion that checks that all of the parameters we are
+# documenting are actually model paramters of at least one of the Reltrans
+# model flavours.
+_all_parameters = set(f.name for f in dataclasses.fields(pyreltrans.DCP_Parameters))
+for key in PARAMETERS_INFO.keys():
+    assert key in _all_parameters, f"Unknown parameter: {key}"
+
+PARAMETERS_ORDER = list(sorted(PARAMETERS_INFO.keys()))
+
+PARAMETERS_HEADER = """---
+file_format: mystnb
+kernelspec:
+  name: python3
+---
+
+```{code-cell} python
+:tags: [remove-cell]
+import common_context
+```
+
+# Parameters
+
+The table below provides a brief summary of the parameters, their names, and
+the units used across all the different reltrans model flavours. For the
+specific parameters used by a model, see [Models](models.html). Click on the
+_Jump to section_ hyperlink to jump to the section of this page that describes
+the parameter in more detail.
+"""
+
+PARAMETERS_FOOTER = ""
+
+
+def _parameter_plot(
+    param_name: str, min_val: float, max_val: float, kwargs: dict
+) -> str:
+    keywords = ",".join(
+        f"{key}={value if type(value) != str else f'"{value}"'}"
+        for (key, value) in kwargs.items()
+    )
+    if keywords:
+        keywords = ", " + keywords
+
+    return f"""```{{code-cell}} python
+:tags: [remove-input]
+from pyreltrans import DCP_Parameters
+common_context.parameter_plot(DCP_Parameters, "{param_name}", {min_val}, {max_val} {keywords})
+```
+"""
+
+
+def _parameter_docs(param_name: str) -> str:
+    info = PARAMETERS_INFO[param_name]
+    code = _parameter_plot(param_name, info.min_val, info.max_val, info.kwargs)
+
+    real_name = ""
+    if info.real_name:
+        real_name = f" {info.real_name}"
+
+    return f"""## `{param_name}`{real_name}
+{info.short_description}
+
+{code}
+"""
+
+
+def _link_name(param, real_name) -> str:
+    return "#" + (param + " " + real_name).lower().replace(" ", "-")
+
+
+def _parameter_table() -> str:
+    rows = []
+    for param in PARAMETERS_ORDER:
+        info = PARAMETERS_INFO[param]
+        row = [
+            f"`{param}`",
+            info.real_name,
+            info.units,
+            f"[_Jump to section_]({_link_name(param, info.real_name)})",
+        ]
+        rows.append(row)
+    return tabulate.tabulate(
+        rows,
+        headers=["Parameter", "Name", "Units", "Section"],
+        tablefmt="github",
+    )
+
+
+def generate_document(app) -> str:
+    output = PARAMETERS_HEADER
+
+    output += _parameter_table()
+
+    output += "\n\n"
+
+    for param in PARAMETERS_ORDER:
+        output += _parameter_docs(param)
+
+    output += PARAMETERS_FOOTER
+    return output
