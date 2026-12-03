@@ -1,5 +1,6 @@
-# Using reltrans with nDspec (recommended)
+# Quickstart
 
+When fitting with reltrans, we recommend using the nDspec library.
 [nDspec](https://ndspec.readthedocs.io/en/latest/) is a Python library for
 modelling spectral, timing and spectral-timing X-ray data. Through the
 **pyreltrans** Python bindings, reltrans can be used as an nDspec model, which

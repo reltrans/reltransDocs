@@ -26,11 +26,13 @@ Documentation contents
 ======================
 
 .. toctree::
-   :maxdepth: 1
+    :maxdepth: 2
    
-   installation 
-   model_flavours
-   ndspec
+    installation 
+    model_flavours
+    ndspec
+    ndspec_spectra
+    ndspec_timing
 
 Citing Reltrans
 ===============
