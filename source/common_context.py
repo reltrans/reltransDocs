@@ -25,7 +25,11 @@ energy = np.geomspace(0.1, 100, 100)
 params = pyreltrans.DCP_Parameters()
 
 flux = rt.dcp(energy, params)
+rt.reset()
 
+params = pyreltrans.DCP_Parameters(flo_hz=1.0, fhi_hz=2.0, mass=10.0, re_im=-4)
+
+flux = rt.dcp(energy, params)
 rt.reset()
 
 
