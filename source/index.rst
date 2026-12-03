@@ -32,6 +32,7 @@ Documentation contents
    model_flavours
    parameters
    xspec_quickstart
+   pyreltrans
 
 Citing Reltrans
 ===============
