@@ -40,6 +40,7 @@ jobs:
       - name: Build docs
         run: |
           make fetch-tables
+          make fetch-instrument-files
           export RELTRANS_TABLES="$(pwd)/cache/reltrans/cache/tables"
           make html
 

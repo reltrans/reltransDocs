@@ -44,6 +44,13 @@ $(RELTRANSDIR)/cache/tables: $(RELTRANSDIR)
 	( cd $(RELTRANSDIR) && \
 		make fetch-tables )
 
+.PHONY: fetch-instrument-files
+fetch-instrument-files: $(RELTRANSDIR)/cache/instrument-files
+
+$(RELTRANSDIR)/cache/instrument-files: $(RELTRANSDIR)
+	( cd $(RELTRANSDIR) && \
+		make instrument-files )
+
 .PHONY: clean clean-all
 clean:
 	rm -rf $(BUILDDIR)
