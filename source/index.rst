@@ -27,9 +27,10 @@ Documentation contents
 
 .. toctree::
    :maxdepth: 1
-   
-   installation 
+
+   installation
    model_flavours
+   parameters
 
 Citing Reltrans
 ===============
