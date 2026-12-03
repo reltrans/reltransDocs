@@ -75,7 +75,7 @@ iplot eemodel
 ```
 This will create the following plot in an xwindow:
 
-![](./first_reltransDCp_output.png)
+![](./figures/first_reltransDCp_output.png)
 
 ## Generate a lag vs energy spectrum
 
@@ -106,7 +106,7 @@ la y Time Lag (s)
 p
 ```
 This will produce the following plot:
-![](./First_Lag.png)
+![](./figures/First_Lag.png)
 
 ## Account for telescope response
 
@@ -128,7 +128,7 @@ When then prompted for an arf file, enter:
 /path/to/your/reltrans/cache/instrument-files/nicer-consim135p-teamonly-array50.arf
 ```
 You will then be prompted to re-enter the minimum and maximum energies of the reference band. Entering `1.0` and `10` again, the lag vs energy spectrum (again obtaind with `iplot model`) now looks like this:
-![](./NICER_Lag.png)
+![](./figures/NICER_Lag.png)
 We see that the soft X-ray line features have been washed out, and the lag is not defined above $\approx 12$ keV because NICER has no effective area at these energies. For an in-depth discussion about instrument respone effects, see Section 4.1 of [Ingram et al (2019)](https://scixplorer.org/abs/2019MNRAS.488..324I/abstract).
 
 Note that switching `ReIm` from negative to positive tells reltrans to account for the telescope response in the reference band, and changing `|ReIm|` from 4 to 6 tells reltrans to account for the response in the subject bands. It is `ReIm=6` that should be used when fitting the lag vs energy spectrum to observational data.
@@ -158,7 +158,7 @@ lmod xsreltrans /home/path-to-my-reltrans/reltrans/build/xspec
 model reltransDCp
 ```
 When we enter fmin=1e-5, fmax=2e-5, ReIm=6 and default parameters otherwise, we get the following lag vs energy plot (without being prompted for response files or reference band energies):
-![](./Lag_Adens1.png)
+![](./figures/Lag_Adens1.png)
 This is subtly different from the plot above because we are using a different radial density profile than before.
 
 ## Continuum lags
@@ -169,7 +169,7 @@ newpar 19 -1.0
 newpar 20 0.2
 ```
 which changes the lags to:
-![](./with_cont.png)
+![](./figures/with_cont.png)
 
 ## Real and imaginary parts of the cross spectrum
 
@@ -182,5 +182,5 @@ log x
 r
 ```
 The plot then looks like this:
-![](./ImG.png)
+![](./figures/ImG.png)
 Note that this is in the exact same units as a spectrum, so we can plot it as `eemo` and leave the default XSPEC y-axis label.
