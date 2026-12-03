@@ -25,6 +25,7 @@ PARAMETERS_INFO = {
         88.0,
         short_description="The inclination of the observer.",
         real_name="Observer inclination",
+        units="$^\\circ$",
     ),
     "logxi": Parameter(
         0.0,
@@ -36,7 +37,7 @@ PARAMETERS_INFO = {
         5.0,
         20.0,
         short_description="The height of the lamppost.",
-        units="rg",
+        units="$r_\\text{g}$",
         real_name="Coronal height",
     ),
     # TODO: negative values
@@ -44,14 +45,14 @@ PARAMETERS_INFO = {
         -1.0,
         -10.0,
         short_description="The inner radius of the accretion disc.",
-        units="rg",
+        units="$r_\\text{g}$",
         real_name="Inner disc radius",
     ),
     "rout": Parameter(
         100.0,
         1000.0,
         short_description="The outer radius of the accretion disc.",
-        units="rg",
+        units="$r_\\text{g}$",
         real_name="Outer disc radius",
         kwargs={"spacing": "log"},
     ),
@@ -85,6 +86,7 @@ PARAMETERS_INFO = {
         400.0,
         short_description="The (observed) electron temperature of the corona.",
         real_name="Electron temperature",
+        units="keV",
     ),
     "nh": Parameter(
         0.0,
@@ -102,7 +104,7 @@ PARAMETERS_INFO = {
     "mass": Parameter(
         1e1,
         1e3,
-        units="solar mass",
+        units="$M_\odot$",
         short_description="The black hole mass in solar units.",
         real_name="Mass",
         kwargs={"spacing": "log"},
