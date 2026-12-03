@@ -32,6 +32,7 @@ Documentation contents
     model_flavours
     parameters
     ndspec
+    xspec_quickstart
     ndspec_spectra
     ndspec_timing
 
