@@ -31,6 +31,7 @@ Documentation contents
    installation
    model_flavours
    parameters
+   xspec_quickstart
 
 Citing Reltrans
 ===============
