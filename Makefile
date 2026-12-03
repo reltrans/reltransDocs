@@ -24,7 +24,7 @@ help:
 
 # Catch-all target: route all unknown targets to Sphinx using the new
 # "make mode" option.
-%: Makefile $(LIBRELTRANS)
+%: Makefile $(LIBRELTRANS) $(RELTRANSDIR)/cache/instrument-files
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 $(LIBRELTRANS): $(RELTRANSDIR)
@@ -43,6 +43,13 @@ fetch-tables: $(RELTRANSDIR)/cache/tables
 $(RELTRANSDIR)/cache/tables: $(RELTRANSDIR)
 	( cd $(RELTRANSDIR) && \
 		make fetch-tables )
+
+.PHONY: instrument-files
+instrument-files: $(RELTRANSDIR)/cache/instrument-files
+
+$(RELTRANSDIR)/cache/instrument-files: $(RELTRANSDIR)
+	( cd $(RELTRANSDIR) && \
+		make instrument-files )
 
 .PHONY: clean clean-all
 clean:

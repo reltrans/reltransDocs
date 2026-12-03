@@ -1,3 +1,9 @@
+---
+file_format: mystnb
+kernelspec:
+  name: python3
+---
+
 # Quickstart
 
 When fitting with reltrans, we recommend using the nDspec library.
@@ -67,7 +73,7 @@ default value:
 ```{code-cell} python
 import pyreltrans
 
-rt = pyreltrans.reltrans()
+rt = pyreltrans.Reltrans()
 
 params = pyreltrans.DCP_Parameters(h=6.0, a=0.998, inc=30.0, gamma=1.7,
                                    logxi=3.0, mass=10.0)
@@ -125,8 +131,8 @@ through the response and draws Poisson-distributed counts in each channel:
 ```{code-cell} python
 from ndspec.Response import ResponseMatrix
 from ndspec.Simulator import simulate_time_averaged
-
-inst_dir = "cache/instrument-files/"   #in the reltrans repository
+print(os.getcwd())
+inst_dir = "../cache/reltrans/cache/instrument-files/"   #in the reltrans repository
 nicer = ResponseMatrix(inst_dir + "nicer-rmf6s-teamonly-array50.rmf")
 nicer.load_arf(inst_dir + "nicer-consim135p-teamonly-array50.arf")
 

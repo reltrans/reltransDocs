@@ -1,3 +1,9 @@
+---
+file_format: mystnb
+kernelspec:
+  name: python3
+---
+
 # Fitting lag-energy spectra with nDspec
 
 This tutorial fits reltrans to a lag-energy spectrum with nDspec. It uses the

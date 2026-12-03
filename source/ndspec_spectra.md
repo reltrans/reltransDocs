@@ -1,3 +1,9 @@
+---
+file_format: mystnb
+kernelspec:
+  name: python3
+---
+
 # Fitting time-averaged spectra with nDspec
 
 This tutorial fits reltrans to the time-averaged spectrum of a real
@@ -46,7 +52,7 @@ os.environ["REV_VERB"] = "0"
 os.environ["EMIN_REF"] = "0.5"
 os.environ["EMAX_REF"] = "10.0"
 
-rt = pyreltrans.reltrans()
+rt = pyreltrans.Reltrans()
 ```
 
 ## Defining the model
