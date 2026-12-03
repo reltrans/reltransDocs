@@ -9,8 +9,7 @@ kernelspec:
 This tutorial fits reltrans to a lag-energy spectrum with nDspec. It uses the
 same NICER observation of MAXI J1820+070 as
 [Fitting time-averaged spectra with nDspec](ndspec_spectra.md), and starts
-from the best fit to the time-averaged spectrum found there, so follow that
-tutorial first.
+from the best fit to the time-averaged spectrum found there.
 
 ## Example data
 
@@ -48,6 +47,7 @@ bins (30.72 s), and the soft and hard bands are built by summing the light
 curves of the individual energy channels:
 
 ```{code-cell} python
+:tags: [hide-input, remove-stdout, remove-stderr]
 import glob
 import re
 import numpy as np
@@ -55,7 +55,7 @@ import matplotlib.pyplot as plt
 from astropy.io import fits
 from stingray import Lightcurve, AveragedPowerspectrum, AveragedCrossspectrum
 
-data_dir = "/path/to/nDspec/docs/data/"
+data_dir = "../cache/ndspec/docs/data/" # "/path/to/your/nDspec/docs/data/"
 lc_dir = data_dir + "lightcurves/"
 dt = 0.03                       #time resolution of the light curves
 segment_size = 1024*dt          #2**10 time bins
@@ -121,27 +121,96 @@ ax2.legend(loc="lower left", fontsize=8.5)
 plt.show()
 ```
 
-## Loading the lag-energy spectrum
+## Loading reltrans and the response
 
-This page does not cover how to compute the lag-energy spectrum from the light
-curves; we follow the nDspec tutorial
-[Fitting a two dimensional cross spectrum](https://ndspec.readthedocs.io/en/latest/fit_cross_2d.html),
-which computes the lags with Stingray, using 0.03 s time resolution, 5 s
-segments and a 0.5–10 keV reference band. Below, `lags` and `lags_err` are the
-lag-energy spectrum and its error, and `channel_edges` the energy channel
-edges, computed as in that tutorial, and `nicer_matrix` is the response loaded
-in [Fitting time-averaged spectra with nDspec](ndspec_spectra.md).
+As in [Fitting time-averaged spectra with nDspec](ndspec_spectra.md), we set
+the reltrans environment variables before the model is first called, load the
+library with pyreltrans, and load the NICER response. The cross spectrum also
+depends on the reference band, which reltrans reads from the `EMIN_REF` and
+`EMAX_REF` environment variables; these must match the reference band used to
+compute the data, here 0.5–10 keV:
 
-<!-- PASSAGE NEEDED: frequency range for the lag spectrum; see the timing
-     figure above (soft lags ~4-12 Hz, hard lags < 1.8 Hz) -->
+```{code-cell} python
+import os
+import pyreltrans
+from ndspec.Response import ResponseMatrix
+
+os.environ["MU_ZONES"] = "1"
+os.environ["ION_ZONES"] = "20"
+os.environ["REV_VERB"] = "0"
+os.environ["EMIN_REF"] = "0.5"
+os.environ["EMAX_REF"] = "10.0"
+
+rt = pyreltrans.Reltrans()
+
+nicer_matrix = ResponseMatrix(data_dir + "1200120106_rmf.pha")
+nicer_matrix.load_arf(data_dir + "1200120106_arf.pha")
+```
+
+## Calculating the lag-energy spectrum
+
+We calculate the lag-energy spectrum between 4 and 12 Hz, where the figure
+above shows the strongest soft (reverberation) lags. The lags are calculated
+from the light curves of each of the 42 energy channels against the
+0.5–10 keV reference band, using 5 s segments, following the nDspec tutorial
+[Fitting a two dimensional cross spectrum](https://ndspec.readthedocs.io/en/latest/fit_cross_2d.html).
+The energy channels are read from the light curve file names, which contain
+the range of NICER PI channels (10 eV wide) in each light curve. The highest
+light curve extends to the top of the response, so its upper edge is taken
+from the response itself, to make sure the two match exactly:
+
+```{code-cell} python
+:tags: [hide-input, remove-stdout, remove-stderr]
+from ndspec.SimpleFit import load_lc
+from stingray.fourier import (avg_cs_from_timeseries, avg_pds_from_timeseries,
+                              poisson_level, error_on_averaged_cross_spectrum)
+
+dt = 0.03                       #time resolution of the light curves
+segment_size = 5                #seconds
+ref_band = [0.5, 10]
+freq_band = np.array([4.0, 12.0])
+
+#light curves of the energy channels, sorted by energy, and their edges in keV
+channel_files = sorted(glob.glob(lc_dir + "*_sr_*-*.lc"),
+                       key=lambda path: int(re.search(r"_sr_(\d+)-", path).group(1)))
+pi_ranges = np.array([re.search(r"_sr_(\d+)-(\d+)\.lc", path).groups()
+                      for path in channel_files], dtype=int)
+channel_edges = np.append(pi_ranges[:, 0]/100, nicer_matrix.emax[-1])
+
+def averaged_power(time, counts, gti):
+    results = avg_pds_from_timeseries(time, gti, segment_size, dt, silent=True,
+                                      norm="none", fluxes=counts)
+    noise = poisson_level(norm="none", n_ph=np.sum(counts)/results.meta["m"])
+    return results["freq"], results["power"], noise, results.meta["m"]
+
+time_ref, counts_ref, gti_ref = load_lc(lc_dir + "ni1200120106mpu7_sr_reference.lc")
+freq, ref_power, ref_noise, n_segments = averaged_power(time_ref, counts_ref, gti_ref)
+in_band = (freq > freq_band[0]) & (freq < freq_band[1])
+f_mid = np.mean(freq_band)
+
+lags = np.zeros(len(channel_files))
+lags_err = np.zeros(len(channel_files))
+for j, path in enumerate(channel_files):
+    time_sub, counts_sub, gti_sub = load_lc(path)
+    cross = avg_cs_from_timeseries(time_sub, time_ref, gti_sub, segment_size, dt,
+                                   silent=True, norm="none",
+                                   fluxes1=counts_sub, fluxes2=counts_ref)["power"]
+    _, sub_power, sub_noise, _ = averaged_power(time_sub, counts_sub, gti_sub)
+    cross_mean = np.mean(cross[in_band])
+    _, _, phase_err, _ = error_on_averaged_cross_spectrum(
+        cross_mean, np.mean(sub_power[in_band]), np.mean(ref_power[in_band]),
+        in_band.sum()*n_segments, sub_noise, ref_noise, common_ref=True)
+    lags[j] = np.angle(cross_mean)/(2*np.pi*f_mid)
+    lags_err[j] = phase_err/(2*np.pi*f_mid)
+```
+
+We then load the lag-energy spectrum into an nDspec `FitCrossSpectrum` object,
+together with the response, the reference band, the energy channels, and the
+frequency band, time resolution and segment size used to calculate the lags,
+and restrict the fit to 0.5–10 keV:
 
 ```{code-cell} python
 import ndspec.FitCrossSpectrum as fitcross
-
-freq_band = np.array([f_lo, f_hi])    #Fourier frequency range of the lags
-dt = 0.03
-segment_size = 5
-ref_band = [0.5, 10]
 
 lags_fit = fitcross.FitCrossSpectrum()
 lags_fit.set_coordinates("lags")
@@ -152,7 +221,7 @@ lags_fit.ignore_energies(0, 0.5)
 lags_fit.ignore_energies(10.0, channel_edges[-1])
 ```
 
-## Calculating the cross spectrum
+## Calculating the cross spectrum with reltrans
 
 When fitting timing products, reltrans can either fold the cross spectrum
 through the instrument response itself (as it does in Xspec, using `RMF_SET`
@@ -165,15 +234,41 @@ for `re_im = -2` its imaginary part (see
 then calculates the lags from the folded cross spectrum.
 
 reltrans returns the cross spectrum averaged over the Fourier frequency range
-between `flo_hz` and `fhi_hz`. A lag-energy spectrum is likewise an average
-over a frequency range chosen in advance, so these are not free parameters,
-but are fixed to the frequency range of the data.
+between `flo_hz` and `fhi_hz`, which we fix to the frequency band of the data.
+nDspec evaluates cross spectrum models on a grid of Fourier frequencies (set
+by the segment size and time resolution), and averages the model over the
+frequency band of the data itself; since reltrans has already averaged over
+the band, we use the reltrans cross spectrum at every grid frequency inside
+the band. Frequencies outside the band are not used by nDspec, so the model
+can be left at zero there.
 
-The cross spectrum also depends on the reference band, which reltrans reads
-from the `EMIN_REF` and `EMAX_REF` environment variables. These must match the
-reference band used to compute the data (0.5–10 keV), and were set when
-loading reltrans in
-[Fitting time-averaged spectra with nDspec](ndspec_spectra.md).
+We write a wrapper with the same parameter names as for the time-averaged
+spectrum, plus the timing parameters, which returns the complex cross
+spectrum as an array of shape (frequencies, energies), as nDspec expects:
+
+```{code-cell} python
+from lmfit import Model as LM_Model
+
+def ndspec_reltrans_lags(ear, freqs, h, a, inc, rin, rout, gamma, logxi, afe,
+                         lognep, kte, nh, boost, del_a, del_ab, g, norm):
+    params = pyreltrans.DCP_Parameters(h=h, a=a, inc=inc, rin=rin, rout=rout,
+                                       gamma=gamma, logxi=logxi, afe=afe,
+                                       lognep=lognep, kte=kte, nh=nh,
+                                       boost=boost, mass=10.0,
+                                       flo_hz=freq_band[0], fhi_hz=freq_band[1],
+                                       del_a=del_a, del_ab=del_ab, g=g)
+    params.re_im = -1
+    real = rt.dcp(ear, params)
+    params.re_im = -2
+    imag = rt.dcp(ear, params)
+
+    cross = np.zeros((len(freqs), len(ear) - 1), dtype=complex)
+    in_band = (freqs >= freq_band[0]) & (freqs <= freq_band[1])
+    cross[in_band] = norm*(real + 1j*imag)/np.diff(ear)
+    return cross
+
+lag_model = LM_Model(ndspec_reltrans_lags, independent_vars=["ear", "freqs"])
+```
 
 ## Fitting the lag-energy spectrum
 
@@ -191,48 +286,24 @@ the overall normalisation, so `norm` is kept fixed. The black hole mass sets the
 light-crossing time, and therefore the reverberation lag amplitude, so unlike
 for the time-averaged spectrum it now matters; here we keep it fixed.
 
-We write a wrapper with the same parameter names as for the time-averaged
-spectrum, plus the timing parameters, which returns the complex cross
-spectrum. nDspec evaluates cross spectrum models over a grid of Fourier
-frequencies, and expects an array of shape (frequencies, energies); since
-reltrans has already averaged over the frequency range of the data, the same
-cross spectrum is used at every frequency:
+We start from the best fit to the time-averaged spectrum, with all parameters
+fixed, then free the timing parameters, fit, and plot the result. Since reltrans
+already returns the cross spectrum, we pass the model to nDspec as a `"cross"`
+model:
+
+<!-- CHECK: replace with the best-fitting values from the time-averaged fit -->
 
 ```{code-cell} python
-from lmfit import Model as LM_Model
+best_spectral = dict(h=10, a=0.998, inc=30, rin=-1, rout=1e3, gamma=1.6,
+                     logxi=3, afe=1, lognep=15, kte=100, nh=0.097, boost=1,
+                     norm=1)
 
-def ndspec_reltrans_lags(ear, freqs, h, a, inc, rin, rout, gamma, logxi, afe,
-                         lognep, kte, nh, boost, del_a, del_ab, g, norm):
-    params = pyreltrans.DCP_Parameters(h=h, a=a, inc=inc, rin=rin, rout=rout,
-                                       gamma=gamma, logxi=logxi, afe=afe,
-                                       lognep=lognep, kte=kte, nh=nh,
-                                       boost=boost, mass=10.0,
-                                       flo_hz=freq_band[0], fhi_hz=freq_band[1],
-                                       del_a=del_a, del_ab=del_ab, g=g)
-    params.re_im = -1
-    real = rt.dcp(ear, params)
-    params.re_im = -2
-    imag = rt.dcp(ear, params)
-    cross = norm*(real + 1j*imag)/np.diff(ear)
-    return np.tile(cross, (len(freqs), 1))
-```
-
-We then start from the time-averaged best fit, with all parameters fixed, free
-the timing parameters, and pass the model to nDspec as a `"cross"` model, since
-reltrans already returns the cross spectrum:
-
-```{code-cell} python
-lag_model = LM_Model(ndspec_reltrans_lags, independent_vars=["ear", "freqs"])
-
-best = spectrum_fit.model_params
-lag_params = lag_model.make_params(
-    **{name: dict(value=par.value, min=par.min, max=par.max, vary=False)
-       for name, par in best.items()},
-    del_a=dict(value=0, min=-np.pi, max=np.pi, vary=False),
-    del_ab=dict(value=0, min=-np.pi, max=np.pi, vary=True),
-    g=dict(value=0.1, min=0, max=0.5, vary=True),
-)
-lag_params["boost"].vary = True
+lag_params = lag_model.make_params(**best_spectral, del_a=0, del_ab=0, g=0.1)
+for par in lag_params.values():
+    par.vary = False
+lag_params["del_ab"].set(vary=True, min=-np.pi, max=np.pi)
+lag_params["g"].set(vary=True, min=0, max=0.5)
+lag_params["boost"].set(vary=True, min=0, max=10)
 
 lags_fit.set_model(lag_model, model_type="cross")
 lags_fit.set_params(lag_params)

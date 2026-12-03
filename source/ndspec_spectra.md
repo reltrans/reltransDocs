@@ -33,24 +33,14 @@ The same observation is used in
 
 ## Loading reltrans
 
-As in the quickstart, we set the reltrans environment variables (see
-{ref}`environmentvars`) before the model is first called, and load the
-library with pyreltrans. The reference band (`EMIN_REF` and `EMAX_REF`) is
-only used for the cross spectrum in
-[Fitting lag-energy spectra with nDspec](ndspec_timing.md), but has to be set
-before the first call as well:
+Different to in the quickstart, we use the default reltrans environment variables 
+(see {ref}`environmentvars`) as we're only fitting the time-averaged spectrum, 
+and load the library with pyreltrans. 
 
 ```{code-cell} python
 import os
 import numpy as np
 import pyreltrans
-
-os.environ["MU_ZONES"] = "1"
-os.environ["ION_ZONES"] = "20"
-os.environ["REV_VERB"] = "0"
-#reference band, only used when calculating the cross spectrum
-os.environ["EMIN_REF"] = "0.5"
-os.environ["EMAX_REF"] = "10.0"
 
 rt = pyreltrans.Reltrans()
 ```
@@ -92,7 +82,7 @@ object and restrict the fit to 0.5–10 keV:
 from ndspec.Response import ResponseMatrix
 import ndspec.FitTimeAvgSpectrum as fitspec
 
-data_dir = "/path/to/nDspec/docs/data/"
+data_dir = "../cache/ndspec/docs/data/" # "/path/to/your/nDspec/docs/data/"
 
 nicer_matrix = ResponseMatrix(data_dir + "1200120106_rmf.pha")
 nicer_matrix.load_arf(data_dir + "1200120106_arf.pha")
@@ -106,8 +96,6 @@ spectrum_fit.ignore_energies(10.0, 20.0)
 ## Fitting the spectrum
 
 We then define the starting parameters and their bounds, and fit:
-
-<!-- CHECK: starting values and which parameters are free -->
 
 ```{code-cell} python
 start_params = reltrans_model.make_params(
@@ -134,14 +122,6 @@ spectrum_fit.plot_model(units="eeunfold")
 The best-fitting parameters are stored in `spectrum_fit.model_params`, and are
 used as the starting point of the
 [lag-energy fit](ndspec_timing.md).
-
-```{note}
-Each reltrans call performs ray-tracing and convolves the resulting transfer
-function with the xillver tables, so a fit takes considerably longer than one
-with simple phenomenological models. The ray-tracing is cached, so calls that
-only change parameters such as `gamma` or `norm` are faster than those that
-change the geometry (e.g. `h`, `a` or `inc`).
-```
 
 ```{note}
 The parameter uncertainties returned by `lmfit` are not reliable for models as
