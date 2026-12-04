@@ -25,8 +25,10 @@ release = '2.3'
 extensions = [
     'sphinx.ext.autodoc',
     'sphinx.ext.mathjax',
+    'sphinx_design',
     'myst_parser',
     'myst_nb',
+    'sphinx_copybutton',
 ]
 
 # To enable LaTeX support:
