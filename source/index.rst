@@ -28,7 +28,7 @@ Documentation contents
 .. toctree::
     :maxdepth: 2
    
-    installation 
+    install 
     model_flavours
     parameters
     ndspec
@@ -36,6 +36,7 @@ Documentation contents
     ndspec_spectra
     ndspec_timing
     pyreltrans
+    pyreltrans_simulations
 
 Citing Reltrans
 ===============
