@@ -137,8 +137,9 @@ stored in the `source/data` folder of the documentation repository:
 * `quickstart_lags.txt`: a NICER lag-energy spectrum between 4 and 12 Hz, as a
   text file with the edges of each energy channel, the lag and its error.
 
-They were produced with the script `source/data/simulate_quickstart.py`, which
-uses the same model wrappers as this page. The simulated parameters are
+They were produced with the script
+{download}`simulate_quickstart.py <simulate_quickstart.py>`, which uses the
+same model wrappers as this page. The simulated parameters are
 stored in the header of each file, as `TRUE_` keywords.
 
 We first load the NICER response into an nDspec `ResponseMatrix`:
@@ -192,16 +193,13 @@ header of `quickstart_spectrum.pha`:
 ```{code-cell} python
 :tags: [hide-input]
 from astropy.io import fits
-from IPython.display import HTML, display
+from tabulate import tabulate
 
 def compare_params(true_params, fit_params):
-    #an HTML table, styled like the other tables in the documentation
-    rows = "".join(f"<tr><td><code>{name}</code></td><td>{true_params[name]:g}</td>"
-                   f"<td>{fit_params[name].value:.3g}</td></tr>"
-                   for name in fit_params if fit_params[name].vary)
-    display(HTML('<table class="docutils align-default"><thead><tr>'
-                 "<th>Parameter</th><th>Simulated</th><th>Best fit</th>"
-                 f"</tr></thead><tbody>{rows}</tbody></table>"))
+    rows = [[name, true_params[name], fit_params[name].value]
+            for name in fit_params if fit_params[name].vary]
+    print(tabulate(rows, headers=["Parameter", "Simulated", "Best fit"],
+                   floatfmt=".3g"))
 
 header = fits.getheader("data/quickstart_spectrum.pha", "SPECTRUM")
 true_spectrum = {key[5:].lower(): header[key] for key in header
