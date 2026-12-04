@@ -15,6 +15,7 @@ CACHEDIR      = cache
 RELTRANSDIR ?= $(CACHEDIR)/reltrans
 LIBRELTRANS ?= $(RELTRANSDIR)/build/lib/pyreltrans/libreltrans.$(SHARED_EXT)
 RELTRANS_TABLES ?= $(RELTRANSDIR)/cache/tables
+NDSPECDIR ?= $(CACHEDIR)/ndspec
 
 # Put it first so that "make" without argument is like "make help".
 help:
@@ -24,7 +25,7 @@ help:
 
 # Catch-all target: route all unknown targets to Sphinx using the new
 # "make mode" option.
-%: Makefile $(LIBRELTRANS)
+%: Makefile $(LIBRELTRANS) $(RELTRANSDIR)/cache/instrument-files $(CACHEDIR)/ndspec
 	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 $(LIBRELTRANS): $(RELTRANSDIR)
@@ -36,6 +37,12 @@ $(LIBRELTRANS): $(RELTRANSDIR)
 $(CACHEDIR)/reltrans:
 	mkdir -p $(CACHEDIR)
 	git clone --depth=1 https://github.com/reltrans/reltrans $(CACHEDIR)/reltrans
+
+.PHONY: get-ndspec
+get-ndspec: $(CACHEDIR)/ndspec
+
+$(CACHEDIR)/ndspec:
+	git clone https://github.com/nDspec/nDspec.git $(CACHEDIR)/ndspec
 
 .PHONY: fetch-tables
 fetch-tables: $(RELTRANSDIR)/cache/tables

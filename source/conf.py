@@ -27,6 +27,7 @@ extensions = [
     'sphinx.ext.mathjax',
     'sphinx_design',
     'myst_parser',
+    'sphinx_copybutton',
     'myst_nb',
     'sphinx_copybutton',
 ]

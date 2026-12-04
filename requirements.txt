@@ -9,3 +9,4 @@ sphinx_design==0.8.0
 sphinx-gallery==0.22.1
 sphinx_rtd_theme==3.1.0
 xspectrampoline==0.1.5
+ndspec==1.0.0
