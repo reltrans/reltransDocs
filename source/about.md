@@ -2,21 +2,21 @@
 
 ## Quickstart
 
-- [Installation Guide](install)
+- {doc}`Installation Guide <install>`
 
 For using the model outside of a fitting tool:
 
-- [Fortran Quickstart][quickstart-fortran]
+- {doc}`Fortran Quickstart <quickstart-fortran>`
 
-- [Python Quickstart][quickstart-python]
+- {doc}`Python Quickstart <pyreltrans>`
 
-- [Simulation Quickstart][quickstart-simulation].
+- {doc}`Simulation Quickstart <pyreltrans_simulations>`
 
 For fitting the Reltrans spectral and lag model to observational data:
 
-- [nDspec Quickstart][quickstart-ndspec] (Recommended!).
+- {doc}`nDspec Quickstart <quickstart-ndspec>` (Recommended!)
 
-- For using Reltrans with **XSPEC**, see the [XSPEC Quickstart][quickstart-xspec].
+- For using Reltrans with **XSPEC**, see the {doc}`XSPEC Quickstart <xspec_quickstart>`
 
 ## Features
 
@@ -43,7 +43,9 @@ fitting tools.
 
 ## Reporting issues
 
-If you find any issues with the code, we encourage you to contact the developers by opening an issue on the Github `issues <https://github.com/reltrans/reltrans/issues>`_ page.
+If you find any issues with the code, we encourage you to contact the
+developers by opening an issue on our [GitHub
+issues](https://github.com/reltrans/reltrans/issues) page.
 
 
 [kerrz]: https://cosroe.com/kerrz
