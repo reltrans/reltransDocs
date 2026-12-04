@@ -64,20 +64,15 @@ make FC=/path/to/fortran/compiler
 
 ## Getting started
 
-- To use the Reltrans **library**, see e.g. the [Fortran
-  Quickstart][quickstart-fortran].
+- To use the Reltrans **library**, see e.g. the {doc}`Fortran Quickstart <quickstart-fortran>`
 
-- For using the **Python** wrapper, see the [Python
-  Quickstart][quickstart-python]
+- For using the **Python** wrapper, see the {doc}`Python Quickstart <pyreltrans>`
 
+- For **fitting Reltrans**, see the {doc}`nDspec Quickstart <quickstart-ndspec>` (Recommended!)
 
-- For **fitting Reltrans**, see the [nDspec
-  Quickstart][quickstart-ndspec].
+- For **simulating** with Reltrans, see the {doc}`Simulation Quickstart <pyreltrans_simulations>`
 
-- For **simulating** with Reltrans, see the [Simulation
-  Quickstart][quickstart-simulation].
-
-- For using the **XSPEC** model, see the [XSPEC Quickstart][quickstart-xspec].
+- For using the **XSPEC** model, see the {doc}`XSPEC Quickstart <xspec_quickstart>`
 
 ## Details on the reflection tables
 
