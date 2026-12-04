@@ -5,10 +5,7 @@ Simulates the data used in the nDspec quickstart (ndspec.md):
 * quickstart_lags.txt: a NICER lag-energy spectrum between 4 and 12 Hz
 
 Both are simulated from reltransDCp with the same model wrappers as the
-quickstart, so the quickstart fits should recover the parameters below. The
-files are committed to the repository, so this script only needs to be rerun
-if the simulation changes. Run it from anywhere, after `make instrument-files`
-and with RELTRANS_TABLES set:
+quickstart, so the quickstart fits should recover the parameters below.
 
     python source/data/simulate_quickstart.py
 """
@@ -34,9 +31,11 @@ import ndspec.FitCrossSpectrum as fitcross
 
 warnings.filterwarnings("ignore")
 
-OUT_DIR = pathlib.Path(__file__).resolve().parent
-DOCS_DIR = OUT_DIR.parents[1]
+SOURCE_DIR = pathlib.Path(__file__).resolve().parent
+DOCS_DIR = SOURCE_DIR.parent
 INST_DIR = DOCS_DIR / "cache" / "reltrans" / "cache" / "instrument-files"
+OUT_DIR = SOURCE_DIR / "data"
+OUT_DIR.mkdir(exist_ok=True)
 
 SEED = 42
 EXPOSURE = 1e3                      # seconds

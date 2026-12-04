@@ -39,7 +39,7 @@ $(CACHEDIR)/reltrans:
 	git clone --depth=1 https://github.com/reltrans/reltrans $(CACHEDIR)/reltrans
 
 .PHONY: get-ndspec
-get-nDspec: $(CACHEDIR)/ndspec
+get-ndspec: $(CACHEDIR)/ndspec
 
 $(CACHEDIR)/ndspec:
 	git clone https://github.com/nDspec/nDspec.git $(CACHEDIR)/ndspec

@@ -123,6 +123,12 @@ reltrans_model = LM_Model(ndspec_reltrans)
 
 ## Loading the simulated data
 
+```{code-cell} python
+:tags: [hide-input, remove-stdout, remove-stderr]
+import simulate_quickstart
+simulate_quickstart.main()
+```
+
 The data on this page were simulated from the reltrans model above, and are
 stored in the `source/data` folder of the documentation repository:
 
