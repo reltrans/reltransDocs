@@ -4,7 +4,7 @@ kernelspec:
   name: python3
 ---
 
-# Quickstart
+# nDspec Quickstart (recommended)
 
 When fitting with reltrans, we recommend using the nDspec library.
 [nDspec](https://ndspec.readthedocs.io/en/latest/) is a Python library for
