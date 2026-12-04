@@ -51,8 +51,8 @@ $(RELTRANSDIR)/cache/tables: $(RELTRANSDIR)
 	( cd $(RELTRANSDIR) && \
 		make fetch-tables )
 
-.PHONY: instrument-files
-instrument-files: $(RELTRANSDIR)/cache/instrument-files
+.PHONY: fetch-instrument-files
+fetch-instrument-files: $(RELTRANSDIR)/cache/instrument-files
 
 $(RELTRANSDIR)/cache/instrument-files: $(RELTRANSDIR)
 	( cd $(RELTRANSDIR) && \

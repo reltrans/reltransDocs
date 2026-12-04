@@ -35,6 +35,7 @@ Documentation contents
     xspec_quickstart
     ndspec_spectra
     ndspec_timing
+    pyreltrans
 
 Citing Reltrans
 ===============

@@ -9,7 +9,8 @@ on:
 
 # Latest version is most relevant
 concurrency:
-  group: "pages"
+  # cancels when a PR gets updated
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}-${{ github.actor }}
   cancel-in-progress: true
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
       - name: Build docs
         run: |
           make fetch-tables
+          make fetch-instrument-files
           export RELTRANS_TABLES="$(pwd)/cache/reltrans/cache/tables"
           make html
 
