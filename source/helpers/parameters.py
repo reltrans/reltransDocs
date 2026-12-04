@@ -1,7 +1,9 @@
+import pathlib
 import dataclasses
 import pyreltrans
 import tabulate
 
+THIS_DIR = pathlib.Path(__file__).absolute().parent
 
 @dataclasses.dataclass
 class Parameter:
@@ -11,6 +13,13 @@ class Parameter:
     kwargs: dict = dataclasses.field(default_factory=dict)
     short_description: str = ""
     units: str = ""
+    auto_generate: bool = True
+    # If the suffix path is set, this points to a document that should be
+    # included as part of the `parameters.md` file under this parameter after
+    # the auto-generated documentation has been included.
+    #
+    # The path should be relative to this file.
+    suffix_path: pathlib.Path | None = None
 
 
 PARAMETERS_INFO = {
@@ -109,6 +118,14 @@ PARAMETERS_INFO = {
         real_name="Mass",
         kwargs={"spacing": "log"},
     ),
+    "re_im": Parameter(
+        -1,
+        8,
+        short_description="Model output switch",
+        real_name="ReIm",
+        auto_generate=False,
+        suffix_path=pathlib.Path("parameter_suffix_reim.md"),
+    )
 }
 
 # This is a debug assertion that checks that all of the parameters we are
@@ -163,7 +180,16 @@ common_context.parameter_plot(DCP_Parameters, "{param_name}", {min_val}, {max_va
 
 def _parameter_docs(param_name: str) -> str:
     info = PARAMETERS_INFO[param_name]
-    code = _parameter_plot(param_name, info.min_val, info.max_val, info.kwargs)
+
+    body = []
+
+    if info.auto_generate:
+        body.append(_parameter_plot(param_name, info.min_val, info.max_val, info.kwargs))
+
+    if info.suffix_path:
+        body.append((THIS_DIR / info.suffix_path).read_text())
+
+    body_text = "\n".join(body)
 
     real_name = ""
     if info.real_name:
@@ -172,7 +198,7 @@ def _parameter_docs(param_name: str) -> str:
     return f"""## `{param_name}`{real_name}
 {info.short_description}
 
-{code}
+{body_text}
 """
 
 
