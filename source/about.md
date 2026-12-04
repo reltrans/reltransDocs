@@ -22,8 +22,8 @@ For fitting the Reltrans spectral and lag model to observational data:
 
 Reltrans is a fully general relativistic spectral model. It uses:
 
-- [kerrz][kerrz] (Baker, Nekrasov, Ingram, in prep.) for calculating the
-  emissivity profiles, impulse response, and transfer functions using general
+- [kerrz][kerrz] (Baker, Nekrasov, Ingram, in prep.) for calculating the disc
+  emissivity profiles, impulse responses, and transfer functions using general
   relativistic ray-tracing.
 
 - [XILLVER][xillver] (Garcia et al. 2010, 2013) for the rest-frame reflection spectra.
