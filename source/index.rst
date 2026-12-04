@@ -28,7 +28,7 @@ Documentation contents
 .. toctree::
    :maxdepth: 1
 
-   installation
+   install
    model_flavours
    parameters
    xspec_quickstart
