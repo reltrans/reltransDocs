@@ -119,9 +119,9 @@ spectrum_fit.fit_data()
 spectrum_fit.plot_model(units="eeunfold")
 ```
 
-The best-fitting parameters are stored in `spectrum_fit.model_params`, and are
-used as the starting point of the
-[lag-energy fit](ndspec_timing.md).
+```{warning}
+This obviously may not be the actual best fit of the model to the data: in this case, there is actually additional components such as the disk that we aren't modelling.
+```
 
 ```{note}
 The parameter uncertainties returned by `lmfit` are not reliable for models as
