@@ -33,6 +33,7 @@ Documentation contents
    parameters
    xspec_quickstart
    pyreltrans
+   pyreltrans_simulations
 
 Citing Reltrans
 ===============
