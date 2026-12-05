@@ -203,7 +203,7 @@ def _parameter_docs(param_name: str) -> str:
 
 
 def _link_name(param, real_name) -> str:
-    return "#" + (param + " " + real_name).lower().replace(" ", "-")
+    return "#" + (param + " " + real_name).lower().replace(" ", "-").replace("_", "-")
 
 
 def _parameter_table() -> str:
