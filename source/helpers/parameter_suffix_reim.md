@@ -82,7 +82,7 @@ dE = energy[1:] - energy[:-1]
 
 ax1.set_xlabel(r"Energy [keV]")
 ax1.set_ylabel(r"Lag [ms]")
-ax1.set_xlims(E[0], E[-1])
+ax1.set_xlim(E[0], E[-1])
 
 ax1.axhline(0.0, color="gray", linestyle="dashed")
 
