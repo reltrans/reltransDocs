@@ -23,7 +23,7 @@ want to fold the reference band then read on!
 | 3     | "                                    | `CROSS_SPEC_MODULUS_REF_FOLDED`  | Yes              | -              |
 | -4    | Lag-energy spectrum                  | `CROSS_SPEC_LAG`                 | -                | -              |
 | 4     | "                                    | `CROSS_SPEC_LAG_REF_FOLDED`      | Yes              | -              |
-| 5     | Modulus of the cross spectrum        | `CROSS_SPEC_MODULUS_BOTH_FOLDED` | -                | Yes            |
+| 5     | Modulus of the cross spectrum        | `CROSS_SPEC_MODULUS_BOTH_FOLDED` | Yes              | Yes            |
 | 6     | Lag-energy spectrum                  | `CROSS_SPEC_LAG_BOTH_FOLDED`     | Yes              | Yes            |
 
 For example, for fitting the lag-energy spectrum with the instrumental effects
@@ -51,12 +51,13 @@ import pyreltrans
 RELTRANS_DIR = pathlib.Path("../cache/reltrans/").resolve()
 resp_dir = RELTRANS_DIR / "cache" / "instrument-files"
 
-os.environ["EMIN_REF"] = "0.5"
-os.environ["EMAX_REF"] = "10.0"
+energy = np.geomspace(0.5, 3, 200)
+
+os.environ["EMIN_REF"] = str(energy[0])
+os.environ["EMAX_REF"] = str(energy[-1])
 os.environ["RMF_SET"] = str(resp_dir / "nicer-rmf6s-teamonly-array50.rmf")
 os.environ["ARF_SET"] = str(resp_dir / "nicer-consim135p-teamonly-array50.arf")
 
-energy = np.geomspace(0.5, 10, 500)
 
 rt = pyreltrans.Reltrans()
 
@@ -81,6 +82,7 @@ dE = energy[1:] - energy[:-1]
 
 ax1.set_xlabel(r"Energy [keV]")
 ax1.set_ylabel(r"Lag [ms]")
+ax1.set_xlims(E[0], E[-1])
 
 ax1.axhline(0.0, color="gray", linestyle="dashed")
 
