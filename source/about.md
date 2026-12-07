@@ -1,5 +1,14 @@
 # About
 
+Reltrans is an X-ray reverberation mapping model that accounts for the effects
+of spacetime curvature near the black hole. It is designed to be applicable to
+both active galactic nuclei (AGN) and black hole X-ray binaries (BHXRB). It can
+be used to model both time averaged spectra, and energy-dependent cross
+spectra. Depending on the model flavour, the model can be used to characterize
+accretion flows and to estimate black hole mass, spin, and source distance.
+
+Reltrans supports Linux and MacOS, and is open source under the MIT license.
+
 ## Quickstart
 
 - {doc}`Installation Guide <install>`
@@ -14,7 +23,11 @@ For using the model outside of a fitting tool:
 
 For fitting the Reltrans spectral and lag model to observational data:
 
-- {doc}`nDspec Quickstart <quickstart-ndspec>` (Recommended!)
+- {doc}`nDspec Quickstart <ndspec>` (Recommended!)
+
+  - {doc}`nDspec Time-Averaged Quickstart <ndspec_spectra>`
+
+  - {doc}`nDspec Time-Lag Quickstart <ndspec_timing>`
 
 - For using Reltrans with **XSPEC**, see the {doc}`XSPEC Quickstart <xspec_quickstart>`
 
@@ -41,11 +54,12 @@ due to the changes in the coronal photon index.
 Reltrans is indended to be used as a standalone library or with spectral
 fitting tools.
 
-## Reporting issues
+## Getting help and reporting issues
 
 If you find any issues with the code, we encourage you to contact the
 developers by opening an issue on our [GitHub
-issues](https://github.com/reltrans/reltrans/issues) page.
+issues](https://github.com/reltrans/reltrans/issues) page. If you need help,
+please do the same thing, or send one of us an email!
 
 
 [kerrz]: https://cosroe.com/kerrz
@@ -55,3 +69,8 @@ issues](https://github.com/reltrans/reltrans/issues) page.
 [quickstart-python]: ""
 [quickstart-ndspec]: ""
 [quickstart-simulation]: ""
+
+## Citing Reltrans
+
+If you use Reltrans in your work, we ask that you cite the relevant Reltrans
+papers. See {doc}`Citing Reltrans <citing>` for more information.
