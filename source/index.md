@@ -8,6 +8,7 @@
 about
 install
 model_flavours
+environment_variables
 parameters
 pyreltrans
 pyreltrans_simulations
