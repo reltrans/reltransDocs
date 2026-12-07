@@ -14,7 +14,11 @@ For using the model outside of a fitting tool:
 
 For fitting the Reltrans spectral and lag model to observational data:
 
-- {doc}`nDspec Quickstart <quickstart-ndspec>` (Recommended!)
+- {doc}`nDspec Quickstart <ndspec>` (Recommended!)
+
+  - {doc}`nDspec Time-Averaged Quickstart <ndspec_spectra>`
+
+  - {doc}`nDspec Time-Lag Quickstart <ndspec_timing>`
 
 - For using Reltrans with **XSPEC**, see the {doc}`XSPEC Quickstart <xspec_quickstart>`
 
