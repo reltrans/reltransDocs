@@ -12,6 +12,7 @@ class Parameter:
     real_name: str = ""
     kwargs: dict = dataclasses.field(default_factory=dict)
     short_description: str = ""
+    description: str = ""
     units: str = ""
     auto_generate: bool = True
     # If the suffix path is set, this points to a document that should be
@@ -113,7 +114,7 @@ PARAMETERS_INFO = {
     "mass": Parameter(
         1e1,
         1e3,
-        units="$M_\odot$",
+        units="$M_\\odot$",
         short_description="The black hole mass in solar units.",
         real_name="Mass",
         kwargs={"spacing": "log"},
@@ -125,6 +126,24 @@ PARAMETERS_INFO = {
         real_name="ReIm",
         auto_generate=False,
         suffix_path=pathlib.Path("parameter_suffix_reim.md"),
+    ),
+    "fhi_hz": Parameter(
+        0,
+        0,
+        short_description="The high Fourier frequency edge.",
+        real_name="High frequency",
+        units="Hz",
+        auto_generate=False,
+        suffix_path=pathlib.Path("parameter_suffix_fhi_hz.md"),
+    ),
+    "flo_hz": Parameter(
+        0,
+        0,
+        short_description="The lower Fourier frequency edge.",
+        units="Hz",
+        description="See [`fhi_hz` (High Frequency)](#fhi-hz-high-frequency).",
+        real_name="Low frequency",
+        auto_generate=False,
     )
 }
 
@@ -188,6 +207,9 @@ def _parameter_docs(param_name: str) -> str:
 
     if info.suffix_path:
         body.append((THIS_DIR / info.suffix_path).read_text())
+
+    if info.description:
+        body.append(info.description)
 
     body_text = "\n".join(body)
 
