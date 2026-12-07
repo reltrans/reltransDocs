@@ -228,7 +228,8 @@ def _parameter_docs(param_name: str) -> str:
     if info.real_name:
         real_name = f" {info.real_name}"
 
-    return f"""## `{param_name}`{real_name}
+    return f"""({param_name})=
+## `{param_name}`{real_name}
 {body_text}
 """
 
@@ -246,7 +247,7 @@ def _parameter_table() -> str:
             info.real_name,
             info.units,
             "Yes" if info.fittable else "-",
-            f"[_Jump to section_]({_link_name(param, info.real_name)})",
+            f"{{ref}}`Jump to section <{param}>`",
         ]
         rows.append(row)
     return tabulate.tabulate(
