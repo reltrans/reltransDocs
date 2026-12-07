@@ -15,6 +15,7 @@ class Parameter:
     description: str = ""
     units: str = ""
     auto_generate: bool = True
+    fittable: bool = True
     # If the suffix path is set, this points to a document that should be
     # included as part of the `parameters.md` file under this parameter after
     # the auto-generated documentation has been included.
@@ -126,6 +127,7 @@ PARAMETERS_INFO = {
         real_name="ReIm",
         auto_generate=False,
         suffix_path=pathlib.Path("parameter_suffix_reim.md"),
+        fittable=False,
     ),
     "fhi_hz": Parameter(
         0,
@@ -135,6 +137,7 @@ PARAMETERS_INFO = {
         units="Hz",
         auto_generate=False,
         suffix_path=pathlib.Path("parameter_suffix_fhi_hz.md"),
+        fittable=False,
     ),
     "flo_hz": Parameter(
         0,
@@ -144,6 +147,7 @@ PARAMETERS_INFO = {
         description="See [`fhi_hz` (High Frequency)](#fhi-hz-high-frequency).",
         real_name="Low frequency",
         auto_generate=False,
+        fittable=False,
     )
 }
 
@@ -202,6 +206,13 @@ def _parameter_docs(param_name: str) -> str:
 
     body = []
 
+    body.append(info.short_description)
+
+    if not info.fittable:
+        body.append("This is **not a fittable** parameter.")
+
+    body.append("")
+
     if info.auto_generate:
         body.append(_parameter_plot(param_name, info.min_val, info.max_val, info.kwargs))
 
@@ -218,8 +229,6 @@ def _parameter_docs(param_name: str) -> str:
         real_name = f" {info.real_name}"
 
     return f"""## `{param_name}`{real_name}
-{info.short_description}
-
 {body_text}
 """
 
@@ -236,12 +245,13 @@ def _parameter_table() -> str:
             f"`{param}`",
             info.real_name,
             info.units,
+            "Yes" if info.fittable else "-",
             f"[_Jump to section_]({_link_name(param, info.real_name)})",
         ]
         rows.append(row)
     return tabulate.tabulate(
         rows,
-        headers=["Parameter", "Name", "Units", "Section"],
+        headers=["Parameter", "Name", "Units", "Fittable", "Section"],
         tablefmt="github",
     )
 
