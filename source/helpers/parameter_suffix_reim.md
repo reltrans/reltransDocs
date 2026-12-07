@@ -92,7 +92,7 @@ ax1.plot(E, lag_m4 / dE * 1000, label=r"$reim=-4$", color=cmap(0.0))
 ax1.plot(E, lag_p4 / dE * 1000, label=r"$reim= 4$", color=cmap(0.5))
 ax1.plot(E, lag_p6 / dE * 1000, label=r"$reim= 6$", color=cmap(1.0))
 
-ax1.legend(loc="upper left")
+ax1.legend(loc="upper right")
 # Have no output cell
 None
 ```

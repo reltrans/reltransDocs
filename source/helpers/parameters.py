@@ -12,8 +12,10 @@ class Parameter:
     real_name: str = ""
     kwargs: dict = dataclasses.field(default_factory=dict)
     short_description: str = ""
+    description: str = ""
     units: str = ""
     auto_generate: bool = True
+    fittable: bool = True
     # If the suffix path is set, this points to a document that should be
     # included as part of the `parameters.md` file under this parameter after
     # the auto-generated documentation has been included.
@@ -113,7 +115,7 @@ PARAMETERS_INFO = {
     "mass": Parameter(
         1e1,
         1e3,
-        units="$M_\odot$",
+        units="$M_\\odot$",
         short_description="The black hole mass in solar units.",
         real_name="Mass",
         kwargs={"spacing": "log"},
@@ -125,6 +127,27 @@ PARAMETERS_INFO = {
         real_name="ReIm",
         auto_generate=False,
         suffix_path=pathlib.Path("parameter_suffix_reim.md"),
+        fittable=False,
+    ),
+    "fhi_hz": Parameter(
+        0,
+        0,
+        short_description="The high Fourier frequency edge.",
+        real_name="High frequency",
+        units="Hz",
+        auto_generate=False,
+        suffix_path=pathlib.Path("parameter_suffix_fhi_hz.md"),
+        fittable=False,
+    ),
+    "flo_hz": Parameter(
+        0,
+        0,
+        short_description="The lower Fourier frequency edge.",
+        units="Hz",
+        description="See [`fhi_hz` (High Frequency)](#fhi-hz-high-frequency).",
+        real_name="Low frequency",
+        auto_generate=False,
+        fittable=False,
     )
 }
 
@@ -183,11 +206,21 @@ def _parameter_docs(param_name: str) -> str:
 
     body = []
 
+    body.append(info.short_description)
+
+    if not info.fittable:
+        body.append("This is **not a fittable** parameter.")
+
+    body.append("")
+
     if info.auto_generate:
         body.append(_parameter_plot(param_name, info.min_val, info.max_val, info.kwargs))
 
     if info.suffix_path:
         body.append((THIS_DIR / info.suffix_path).read_text())
+
+    if info.description:
+        body.append(info.description)
 
     body_text = "\n".join(body)
 
@@ -195,9 +228,8 @@ def _parameter_docs(param_name: str) -> str:
     if info.real_name:
         real_name = f" {info.real_name}"
 
-    return f"""## `{param_name}`{real_name}
-{info.short_description}
-
+    return f"""({param_name})=
+## `{param_name}`{real_name}
 {body_text}
 """
 
@@ -214,12 +246,13 @@ def _parameter_table() -> str:
             f"`{param}`",
             info.real_name,
             info.units,
-            f"[_Jump to section_]({_link_name(param, info.real_name)})",
+            "Yes" if info.fittable else "-",
+            f"{{ref}}`Jump to section <{param}>`",
         ]
         rows.append(row)
     return tabulate.tabulate(
         rows,
-        headers=["Parameter", "Name", "Units", "Section"],
+        headers=["Parameter", "Name", "Units", "Fittable", "Section"],
         tablefmt="github",
     )
 
