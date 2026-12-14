@@ -1,8 +1,8 @@
 # Installation and setup
 
 ```{note}
-If you encounter issues installing Reltrans, please consult the [Help][help]
-page or open an Issue on our [Github Repository][reltrans-repo].
+If you encounter issues installing Reltrans, please consult the {doc}`Help
+<about>` page or open an Issue on our [Github Repository][reltrans-repo].
 ```
 
 The following documentation details various ways to install the Reltrans model
@@ -36,7 +36,9 @@ make fetch-tables
 ```
 
 ```{warning}
-Make sure you set the `RELTRANS_TABLES` [environment variable][reltrans-env-var] path, as instructed in the prinout after fetching the tables.
+Make sure you set the `RELTRANS_TABLES` {doc}`environment variable
+<environment_variables> path, as instructed in the prinout after fetching the
+tables.
 ```
 
 - To use Reltrans with **Python**, also run:
@@ -68,7 +70,11 @@ make FC=/path/to/fortran/compiler
 
 - For using the **Python** wrapper, see the {doc}`Python Quickstart <pyreltrans>`
 
-- For **fitting Reltrans**, see the {doc}`nDspec Quickstart <quickstart-ndspec>` (Recommended!)
+- For **fitting Reltrans**, see the {doc}`nDspec Quickstart <ndspec>` (Recommended!)
+
+  - {doc}`nDspec Time-Averaged Quickstart <ndspec_spectra>`
+
+  - {doc}`nDspec Time-Lag Quickstart <ndspec_timing>`
 
 - For **simulating** with Reltrans, see the {doc}`Simulation Quickstart <pyreltrans_simulations>`
 
@@ -82,8 +88,8 @@ instructions:
 ```bash
 make fetch-tables
 ```
-This will put the tables in `./cache/tables`. The [`RELTRANS_TABLES`
-environment variables][reltrans-env-var] must be then set to point to this
+This will put the tables in `./cache/tables`. The `RELTRANS_TABLES`
+{doc}`environment variables <environment_variables>` must be then set to point to this
 location:
 ```bash
 export RELTRANS_TABLES="$(realpath ./cache/tables)"
@@ -157,11 +163,4 @@ our GitHub organisation.
 [reltrans-repo]: https://github.com/reltrans/reltrans
 [reltrans-docs]: https://github.com/reltrans/reltransDocs
 [reltrans-codecov]: https://app.codecov.io/gh/reltrans/reltrans
-[quickstart-xspec]: ""
-[quickstart-fortran]: ""
-[quickstart-python]: ""
-[quickstart-ndspec]: ""
-[quickstart-simulation]: ""
-[reltrans-env-var]: ""
-[help]: help
 [python-norm-script]: https://github.com/reltrans/reltrans/blob/main/renormalise_table.py
