@@ -46,7 +46,7 @@ from matplotlib import pyplot as plt
 Save the path of the reltrans repository and of the instrument files:
 
 ``` python
-RELTRANS_DIR = Path("/path/to/your/repo/")
+RELTRANS_DIR = Path("/path/to/your/reltrans/")
 resp_dir = RELTRANS_DIR / "cache" / "instrument-files"
 ```
 
@@ -81,20 +81,20 @@ The simulated data points are the bins of this grid, so use a coarser grid than 
 instrument.
 
 ```{code-cell} python
-energy = np.geomspace(0.5, 10.0, 30)
+energy = np.geomspace(0.5, 10.0, 20)
 ```
 
 ### Define the parameters.
 The defaults of `Simrelt_Parameters` describe an AGN (mass of $4.6\times 10^{6} \, M_{\odot}$, frequency range $10^{-5} - 10^{-3}$ Hz, 150 ks exposure). Here we simulate a black hole X-ray binary, with the same parameters as the lag-energy spectrum example of the [Python tutorial]() and a 50 ks exposure:
 
 ```{code-cell} python
-param_sim = Simrelt_Parameters(h=10.0, mass=10.0, flo_hz=1.0, fhi_hz=2.0, exposure_time=50000)
+param_sim = Simrelt_Parameters(h=10.0, mass=10.0, flo_hz=1.0, fhi_hz=2.0, exposure_time=50000, power=0.02, Anorm=0.15, coherence_squared=1.0)
 result = sim.simulate_lag(energy, param_sim)
 print(result)
 ```
 
 `print(result)` shows the variability power in the reference band (`pr`,
-fractional ${\rm rms}^2$ per Hz), the source count rate (`mur`) and the background count rate (`br`).
+fractional ${\rm rms}^2$ per Hz), the source count rate (`mur`) and the background count rate (`br`), both in counts per second. Note that we set `Anorm=0.15`. This is the spectral normalisation. It does not affect the lag model at all, it only sets the overall flux, such that increasing `Anorm` has the effect of increasing the reference band count rate `mur`. In this example, the count rate of $\approx 2300~{\rm c} {\rm s}^{-1}$ corresponds to a bright X-ray binary. We set the variability power of the spectral normalisation, in units of squared fractional rms per Hz, to `power=0.02`. This leads to the power in the reference band being `pr`$\approx 0.024$ (similar to `power`, but not exactly the same). The squared coherence of unity is the maximum allowed value, and lower values would increase the uncertainties.
 
 
 ### Plot the simulation
